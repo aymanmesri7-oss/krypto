@@ -1,0 +1,4 @@
+name,barcode,format,bg,fg,label,value,logo,strip
+McDo,123456789,PKBarcodeFormatQR,#0b4a1a,#ffcc00,Fidélité,,,
+Carrefour,2900012345678,PKBarcodeFormatCode128,#1e3a8a,#ffffff,Carte,,,
+Salle de sport,MEMBRE-4242,PKBarcodeFormatQR,#111111,#00ff87,Membre,Mon nom,,

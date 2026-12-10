@@ -5,7 +5,7 @@ Exemple :
   python3 make_pass.py --name "McDo" --barcode 123456789 --bg "#0b4a1a" --fg "#ffcc00" \
       --cert cert.pem --key key.pem --wwdr wwdr.pem --pass-type pass.com.moi.cartes --team ABCDE12345
 """
-import argparse, hashlib, json, os, subprocess, tempfile, uuid, zipfile
+import argparse, csv, hashlib, json, os, subprocess, tempfile, uuid, zipfile
 
 
 def rgb(hex_):
@@ -66,8 +66,9 @@ def build(a):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--name", required=True)
-    p.add_argument("--barcode", required=True, help="numéro / contenu du code-barres de ta carte")
+    p.add_argument("--csv", help="fichier CSV : une ligne par carte (colonnes = options ci-dessous, sans --)")
+    p.add_argument("--name")
+    p.add_argument("--barcode", help="numéro / contenu du code-barres de ta carte")
     p.add_argument("--format", default="PKBarcodeFormatQR",
                    choices=["PKBarcodeFormatQR", "PKBarcodeFormatCode128", "PKBarcodeFormatPDF417", "PKBarcodeFormatAztec"])
     p.add_argument("--bg", default="#111111")
@@ -83,4 +84,17 @@ if __name__ == "__main__":
     p.add_argument("--pass-type", required=True)
     p.add_argument("--team", required=True)
     p.add_argument("--out", default="carte.pkpass")
-    build(p.parse_args())
+    a = p.parse_args()
+    if not a.csv:
+        if not (a.name and a.barcode):
+            p.error("--name et --barcode requis (ou --csv)")
+        build(a)
+    else:
+        for row in csv.DictReader(open(a.csv, encoding="utf-8")):
+            r = argparse.Namespace(**vars(a))
+            for k, v in row.items():
+                if v:
+                    setattr(r, k.strip(), v.strip())
+            if not getattr(r, "out", None) or r.out == "carte.pkpass":
+                r.out = r.name.replace(" ", "_") + ".pkpass"
+            build(r)
