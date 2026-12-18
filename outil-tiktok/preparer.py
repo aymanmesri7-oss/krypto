@@ -48,6 +48,20 @@ def ouvrir(p):
     return img
 
 
+def sans_bandes(img):
+    """Enleve les fines bandes noires deja presentes (captures d'ecran, exports Instagram)."""
+    g = np.asarray(img.convert("L"))
+    def bande(lignes):  # nb de lignes d'un noir pur au bord, 0 si c'est trop large (= vraie photo sombre)
+        n = 0
+        for l in lignes:
+            if l.mean() >= 3 or l.max() >= 20:
+                break
+            n += 1
+        return n if n <= 0.06 * len(lignes) else 0
+    h, b, gch, d = bande(g), bande(g[::-1]), bande(g.T), bande(g.T[::-1])
+    return img.crop((gch, h, img.width - d, img.height - b))
+
+
 def sujet(img):
     """Boite (x0,y0,x1,y1) autour des visages, sinon du corps, sinon None."""
     rgb = np.array(img)
@@ -181,6 +195,7 @@ def main():
             img, n = effacer(img, f"{num} {p.name}")
             if n:
                 notes.append(f"{n} zone(s) effacee(s)")
+        img = sans_bandes(img)
         boite, genre = sujet(img)
         notes.append(f"{genre} trouve" if genre else "personne -> centre")
         img = img.crop(cadre(*img.size, boite, genre))
