@@ -157,7 +157,10 @@ def effacer(img, titre):
 
 def filtre(img, nom):
     if nom in ("noir_blanc", "noir et blanc", "nb"):
-        return ImageEnhance.Contrast(ImageOps.grayscale(img)).enhance(1.1).convert("RGB")
+        # style "ski" : noirs profonds, blancs lumineux, gros contraste
+        g = ImageOps.autocontrast(ImageOps.grayscale(img), cutoff=0.2)
+        g = ImageEnhance.Contrast(g).enhance(1.12)
+        return ImageEnhance.Sharpness(g).enhance(1.3).convert("RGB")
     if nom in ("sombre_chaud", "sombre et chaud"):
         img = ImageEnhance.Brightness(img).enhance(0.88)
         img = ImageEnhance.Contrast(img).enhance(1.08)

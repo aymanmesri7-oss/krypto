@@ -3,7 +3,7 @@
 # filtre = aucun        (photos naturelles)
 # filtre = sombre_chaud (ambiance sombre et chaude)
 # filtre = noir_blanc   (noir et blanc)
-filtre = aucun
+filtre = noir_blanc
 
 # effacer = oui  -> chaque photo s'ouvre : entoure le texte/sticker a la souris,
 #                   Entree pour valider la zone, Echap quand tu as fini.
