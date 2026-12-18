@@ -1,0 +1,4 @@
+sortie/
+.outils/
+entree/*
+!entree/.gitkeep
